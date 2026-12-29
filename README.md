@@ -1,8 +1,8 @@
 # Pressmark
 
-[Open the label maker](https://insolencedev.github.io/pressmark/) · [Source and credits](THIRD_PARTY.md)
-
 Turn a spreadsheet of links into QR labels you can cut out. Pressmark lays out ten **84 × 48 mm** labels on A4 or US Letter paper. The editor, encoder and fonts run locally in your browser. Pressmark sends no label data to a server.
+
+**[Open the label maker](https://insolencedev.github.io/pressmark/)** · [Mobile preview](docs/mobile.png) · [Test runs](https://github.com/InsolenceDev/pressmark/actions/workflows/pages.yml) · [Source and credits](THIRD_PARTY.md)
 
 [![Pressmark editor showing a cobalt Field guide label beside the ink, icon and paper controls](docs/preview.png)](https://insolencedev.github.io/pressmark/)
 
@@ -26,17 +26,27 @@ A value can contain up to 360 UTF-8 bytes and a caption up to 40 Unicode code po
 
 ## Run locally
 
-Use Node.js 20+ and npm. From the project root, run the following commands.
+Use Node.js 22.13 or newer and npm. The browser checks use an installed copy of Edge on Windows or Chrome on other platforms. Set `BROWSER_CHANNEL` to `chrome` or `msedge` to switch browsers.
 
 ```sh
-npm ci
+npm ci --ignore-scripts
 npm test
+npm run test:browser
+```
+
+`npm test` builds the app, checks batch validation, caption fitting and paper dimensions, and uses [jsQR](https://github.com/cozmo/jsQR) to decode rasterized SVG paths independently of the encoder.
+
+The [browser suite](scripts/browser.mjs) serves the build under `/pressmark/`, checks layouts from 320 to 1,360 pixels wide and runs axe accessibility checks. It [decodes the actual downloads and print output](scripts/verify-exports.mjs), including SVG and PNG images, a label selected on the second sheet, and a 100-label print job. It checks paper size, page count and QR contents in reading order on A4 and US Letter. GitHub Actions runs both suites before publishing.
+
+Run `npm run test:browser -- --preview` to refresh the [phone screenshot](docs/mobile.png) from the Field guide example.
+
+To try the build yourself, start a local server with Python 3.
+
+```sh
 python -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
 Open [localhost:8080](http://127.0.0.1:8080/). Python is only used for the example static server. Run `npm run build` after edits and deploy the contents of `dist/` to any static host.
-
-`npm test` builds the app, checks batch validation, caption fitting and paper dimensions, and uses [jsQR](https://github.com/cozmo/jsQR) to decode rasterized SVG paths independently of the encoder.
 
 ## License
 
